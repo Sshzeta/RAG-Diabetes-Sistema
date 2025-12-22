@@ -1,0 +1,133 @@
+================================================================================
+COMO USAR EL PLAYGROUND - GUIA PASO A PASO
+================================================================================
+
+IMPORTANTE: En el campo "Input" del playground, debes escribir un JSON completo,
+NO solo la pregunta.
+
+================================================================================
+FORMATO CORRECTO
+================================================================================
+
+En el campo de texto que dice "Input", copia y pega EXACTAMENTE esto:
+
+{
+  "question": "Cual es la diferencia entre diabetes tipo 1 y tipo 2?"
+}
+
+NOTA: Incluye las llaves { }, las comillas " ", y los dos puntos :
+
+================================================================================
+EJEMPLOS LISTOS PARA COPIAR Y PEGAR
+================================================================================
+
+EJEMPLO 1 - DIFERENCIAS:
+{
+  "question": "Cual es la diferencia entre diabetes tipo 1 y tipo 2?"
+}
+
+EJEMPLO 2 - SINTOMAS:
+{
+  "question": "Cuales son los sintomas de la diabetes tipo 1?"
+}
+
+EJEMPLO 3 - TRATAMIENTO:
+{
+  "question": "Que medicamentos recomienda la ADA 2024 para diabetes tipo 2?"
+}
+
+EJEMPLO 4 - COMPLICACIONES:
+{
+  "question": "Cuales son las complicaciones de la diabetes?"
+}
+
+EJEMPLO 5 - OBJETIVOS:
+{
+  "question": "Cual es el objetivo de HbA1c recomendado?"
+}
+
+EJEMPLO 6 - PREGUNTA INVALIDA (debe rechazar):
+{
+  "question": "Como se trata la artritis reumatoide?"
+}
+
+================================================================================
+FORMATO INCORRECTO (NO FUNCIONA)
+================================================================================
+
+✗ INCORRECTO:
+Cual es la diferencia entre diabetes tipo 1 y tipo 2?
+
+✗ INCORRECTO:
+question: Cual es la diferencia entre diabetes tipo 1 y tipo 2?
+
+✗ INCORRECTO:
+"Cual es la diferencia entre diabetes tipo 1 y tipo 2?"
+
+================================================================================
+INSTRUCCIONES PASO A PASO
+================================================================================
+
+1. Abre el playground en: http://localhost:8000/diabetes-rag/playground
+
+2. Veras un campo grande de texto que dice "Input"
+
+3. BORRA todo lo que este en ese campo
+
+4. COPIA uno de los ejemplos de arriba (incluyendo las llaves { })
+
+5. PEGA el ejemplo en el campo "Input"
+
+6. Haz clic en el boton "Submit" o "Invoke"
+
+7. Espera unos segundos
+
+8. Veras la respuesta abajo con:
+   - "answer": La respuesta del sistema
+   - "question": Tu pregunta original
+
+================================================================================
+CAPTURA DE PANTALLA DEL FORMATO
+================================================================================
+
+El campo "Input" debe verse asi:
+
++----------------------------------------------------------+
+| Input                                                    |
++----------------------------------------------------------+
+| {                                                        |
+|   "question": "Cual es la diferencia entre diabetes?"   |
+| }                                                        |
++----------------------------------------------------------+
+               [Submit/Invoke Button]
+
+================================================================================
+SI SIGUES TENIENDO PROBLEMAS
+================================================================================
+
+OPCION A: Usa el script de Python en su lugar
+
+Ejecuta en la terminal:
+> python test_api.py
+
+Esto probara el sistema sin usar el playground web.
+
+OPCION B: Usa curl
+
+curl -X POST "http://localhost:8000/diabetes-rag/invoke" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"input\": {\"question\": \"Que es la diabetes tipo 1?\"}}"
+
+OPCION C: Usa la documentacion interactiva
+
+Ve a: http://localhost:8000/docs
+Busca el endpoint "/diabetes-rag/invoke"
+Haz clic en "Try it out"
+En el campo "Request body" pon:
+{
+  "input": {
+    "question": "Que es la diabetes tipo 1?"
+  }
+}
+
+================================================================================

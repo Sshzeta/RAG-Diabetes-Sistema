@@ -1,0 +1,36 @@
+# Core RAG Stack
+langchain==0.3.13
+langchain-community==0.3.13
+langchain-openai==0.2.14
+langchain-qdrant==0.2.1
+langchain-experimental==0.3.4
+langgraph==0.2.59
+httpx<0.28.0  # LangServe compatibility
+
+# Vector Store
+qdrant-client==1.12.1
+
+# Embeddings & LLM
+openai==1.59.5
+
+# Document Processing
+pypdf==5.1.0
+python-docx==1.1.2
+# Note: unstructured removed due to Python 3.13 compatibility issues
+
+# Text Splitting
+langchain-text-splitters==0.3.4
+
+# API Server
+langserve[all]==0.3.0
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Utilities
+python-dotenv==1.0.1
+pydantic==2.10.4
+pydantic-settings==2.7.0
+
+# Evaluation
+pandas==2.2.3
+numpy==2.2.1

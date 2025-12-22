@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Data - raw files (documentos fuente no se suben)
+data/raw/*.txt
+
+# Data - processed (permitir reportes pero no datos temporales)
+data/processed/*.json
+data/processed/*.csv
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Archivos temporales
+nul
+*.output
+
+# Scripts de prueba temporales
+check_collection.py
+test_playground_simple.py
