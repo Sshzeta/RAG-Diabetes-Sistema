@@ -33,4 +33,5 @@ pydantic-settings==2.7.0
 
 # Evaluation
 pandas==2.2.3
-numpy==2.2.1
+#numpy==2.2.1
+numpy>=1.26,<2

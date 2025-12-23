@@ -1,0 +1,127 @@
+================================================================================
+INSTRUCCIONES PARA SUBIR EL PROYECTO A GITHUB
+================================================================================
+
+Estado actual:
+✓ Repositorio Git inicializado
+✓ Commit inicial creado (32 archivos, 5287 lineas)
+✓ Archivo .env excluido (tus API keys estan seguras)
+
+================================================================================
+PASO 1: CREAR REPOSITORIO EN GITHUB
+================================================================================
+
+1. Abre tu navegador y ve a: https://github.com/new
+
+2. Completa los datos:
+   - Repository name: RAG-Diabetes-Sistema
+   - Description (opcional): Sistema RAG completo para consultas sobre diabetes tipo 1 y tipo 2. Stack: LangChain + Qdrant + OpenAI. Evaluacion: 84% Accuracy, 100% Precision.
+   - Visibilidad: Public (o Private si prefieres)
+
+3. NO marques ninguna de estas opciones:
+   ☐ Add a README file
+   ☐ Add .gitignore
+   ☐ Choose a license
+
+   (Ya tenemos estos archivos)
+
+4. Haz clic en "Create repository"
+
+================================================================================
+PASO 2: CONECTAR TU REPOSITORIO LOCAL CON GITHUB
+================================================================================
+
+GitHub te mostrara instrucciones. Usa estas (ajusta con tu usuario):
+
+Copia y ejecuta estos comandos UNO POR UNO en la terminal:
+
+# Agregar el repositorio remoto (REEMPLAZA "TU-USUARIO" con tu usuario de GitHub)
+git remote add origin https://github.com/TU-USUARIO/RAG-Diabetes-Sistema.git
+
+# Renombrar rama a main (estandar de GitHub)
+git branch -M main
+
+# Subir el codigo a GitHub
+git push -u origin main
+
+================================================================================
+PASO 3: VERIFICAR QUE SE SUBIO CORRECTAMENTE
+================================================================================
+
+1. Refresca la pagina de tu repositorio en GitHub
+2. Deberias ver todos los archivos del proyecto
+3. El README.md se mostrara automaticamente en la pagina principal
+
+================================================================================
+ARCHIVOS QUE SE SUBIRAN (32 archivos)
+================================================================================
+
+✓ Codigo fuente (src/)
+✓ Scripts de carga y evaluacion
+✓ Servidor FastAPI con interfaz web
+✓ Documentacion completa (README, guias, reportes)
+✓ Configuracion (.env.example, requirements.txt)
+✓ Templates HTML
+
+ARCHIVOS QUE NO SE SUBIRAN (protegidos por .gitignore):
+✗ .env (tus API keys - SEGURAS)
+✗ .venv/ (entorno virtual)
+✗ __pycache__/ (archivos compilados de Python)
+✗ data/raw/*.txt (documentos fuente)
+✗ Archivos temporales
+
+================================================================================
+EJEMPLO COMPLETO DE COMANDOS
+================================================================================
+
+Si tu usuario de GitHub es "sshzeta", ejecuta:
+
+git remote add origin https://github.com/sshzeta/RAG-Diabetes-Sistema.git
+git branch -M main
+git push -u origin main
+
+Cuando te pida credenciales:
+- Username: tu usuario de GitHub
+- Password: tu Personal Access Token (PAT)
+
+================================================================================
+COMO OBTENER UN PERSONAL ACCESS TOKEN (si lo necesitas)
+================================================================================
+
+1. Ve a: https://github.com/settings/tokens
+2. Click en "Generate new token" > "Generate new token (classic)"
+3. Dale un nombre: "RAG Diabetes Push"
+4. Selecciona el scope: "repo" (marca la casilla completa)
+5. Haz clic en "Generate token"
+6. COPIA EL TOKEN (solo se muestra una vez)
+7. Usalo como password cuando git te lo pida
+
+================================================================================
+DESPUES DE SUBIR
+================================================================================
+
+Tu repositorio estara disponible en:
+https://github.com/TU-USUARIO/RAG-Diabetes-Sistema
+
+Podras:
+✓ Compartir el enlace con otros
+✓ Clonar el proyecto en otras maquinas
+✓ Colaborar con otros desarrolladores
+✓ Mostrar tu proyecto en tu portafolio
+
+================================================================================
+PROXIMOS COMMITS (si haces cambios)
+================================================================================
+
+Para subir cambios futuros:
+
+git add .
+git commit -m "Descripcion de los cambios"
+git push
+
+================================================================================
+
+IMPORTANTE: El archivo .env NO se subira nunca (esta en .gitignore).
+Otros usuarios deberan crear su propio .env usando .env.example como plantilla.
+
+================================================================================

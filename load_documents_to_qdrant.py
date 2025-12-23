@@ -31,7 +31,7 @@ if os.name == 'nt':
 sys.path.insert(0, str(Path(__file__).parent))
 
 from langchain.schema import Document
-from langchain_community.document_loaders import TextLoader
+from langchain_community.document_loaders import TextLoader, PyPDFLoader
 from langchain_openai import OpenAIEmbeddings
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
@@ -52,7 +52,7 @@ class DocumentLoader:
 
     def load_all_documents(self) -> List[Document]:
         """
-        Carga todos los documentos de texto del directorio de datos
+        Carga todos los documentos (TXT y PDF) del directorio de datos
 
         Returns:
             Lista de documentos LangChain con metadata
@@ -61,14 +61,19 @@ class DocumentLoader:
         print("PASO 1: CARGANDO DOCUMENTOS")
         print("="*80)
 
+        # Buscar archivos .txt y .pdf
         txt_files = list(self.data_dir.glob("*.txt"))
+        pdf_files = list(self.data_dir.glob("*.pdf"))
 
-        if not txt_files:
-            print(f"⚠️  No se encontraron archivos .txt en {self.data_dir}")
+        all_files = txt_files + pdf_files
+
+        if not all_files:
+            print(f"⚠️  No se encontraron archivos .txt o .pdf en {self.data_dir}")
             return []
 
+        # Procesar archivos TXT
         for txt_file in txt_files:
-            print(f"\n📄 Cargando: {txt_file.name}")
+            print(f"\n📄 Cargando TXT: {txt_file.name}")
 
             # Cargar documento
             loader = TextLoader(str(txt_file), encoding='utf-8')
@@ -86,7 +91,30 @@ class DocumentLoader:
             self.documents.extend(docs)
             print(f"   ✓ Cargado: {len(docs[0].page_content):,} caracteres")
 
+        # Procesar archivos PDF
+        for pdf_file in pdf_files:
+            print(f"\n📄 Cargando PDF: {pdf_file.name}")
+
+            # Cargar documento PDF
+            loader = PyPDFLoader(str(pdf_file))
+            docs = loader.load()
+
+            # Añadir metadata
+            for doc in docs:
+                doc.metadata.update({
+                    "source": pdf_file.name,
+                    "file_path": str(pdf_file),
+                    "file_type": "medical_guide",
+                    "topic": "diabetes"
+                })
+
+            self.documents.extend(docs)
+            total_chars = sum(len(doc.page_content) for doc in docs)
+            print(f"   ✓ Cargado: {len(docs)} páginas, {total_chars:,} caracteres totales")
+
         print(f"\n✅ Total documentos cargados: {len(self.documents)}")
+        print(f"   - TXT: {len(txt_files)}")
+        print(f"   - PDF: {len(pdf_files)}")
         return self.documents
 
     def analyze_documents(self):
@@ -97,11 +125,26 @@ class DocumentLoader:
         print("PASO 2: ANÁLISIS DE DOCUMENTOS")
         print("="*80)
 
+        # Agrupar documentos por source (PDFs tienen múltiples páginas)
+        from collections import defaultdict
+        docs_by_source = defaultdict(list)
         for doc in self.documents:
-            source_file = Path(doc.metadata['file_path'])
+            source = doc.metadata['source']
+            docs_by_source[source].append(doc)
+
+        # Analizar cada fuente única
+        for source, docs in docs_by_source.items():
+            source_file = Path(docs[0].metadata['file_path'])
             print(f"\n📊 Analizando: {source_file.name}")
 
-            analyzer = DocumentAnalyzer(source_file)
+            # Para PDFs, combinar contenido de todas las páginas
+            if source_file.suffix.lower() == '.pdf':
+                pdf_content = "\n\n".join(doc.page_content for doc in docs)
+                analyzer = DocumentAnalyzer(content=pdf_content, file_name=source_file.name)
+            else:
+                # Para TXT, cargar directamente del archivo
+                analyzer = DocumentAnalyzer(document_path=source_file)
+
             analysis = analyzer.analyze()
             self.analyses.append(analysis)
 
@@ -199,18 +242,29 @@ class QdrantLoader:
 
         all_chunks = []
 
-        # Procesar cada documento con su estrategia óptima
-        for doc, analysis in zip(documents, analyses):
-            print(f"\n📝 Procesando: {analysis['file_name']}")
+        # Agrupar documentos por source (igual que en analyze_documents)
+        from collections import defaultdict
+        docs_by_source = defaultdict(list)
+        for doc in documents:
+            source = doc.metadata['source']
+            docs_by_source[source].append(doc)
+
+        # Procesar cada fuente única con su análisis correspondiente
+        for analysis in analyses:
+            source_name = analysis['file_name']
+            docs = docs_by_source[source_name]
+
+            print(f"\n📝 Procesando: {source_name}")
             print(f"   Estrategia: {analysis['chunking_strategy']}")
             print(f"   Chunk size: {analysis['recommended_chunk_size']}")
             print(f"   Overlap: {analysis['recommended_overlap']}")
+            print(f"   Documentos a procesar: {len(docs)}")
 
             # Crear chunker optimizado para este documento
             chunker = create_chunker_from_analysis(analysis)
 
-            # Aplicar chunking
-            chunks = chunker.chunk_documents([doc], strategy="semantic")
+            # Aplicar chunking a todos los documentos de esta fuente
+            chunks = chunker.chunk_documents(docs, strategy="recursive")  # Usar recursive en lugar de semantic para mayor estabilidad
 
             # Enriquecer metadata de cada chunk
             for chunk in chunks:

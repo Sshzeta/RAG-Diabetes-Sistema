@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation (no necesaria en producción)
+*.md
+!README.md
+COMO_USAR_PLAYGROUND.txt
+GUIA_PLAYGROUND.md
+INSTRUCCIONES_PLAYGROUND.txt
+PROYECTO_COMPLETADO.md
+REPORTE_EVALUACION.md
+RESUMEN_METRICAS.txt
+SETUP_GUIDE.md
+USO_PLAYGROUND_PASO_A_PASO.txt
+SUBIR_A_GITHUB.txt
+README_GITHUB.md
+
+# Data files (documentos locales)
+data/raw/*.txt
+data/processed/*.json
+data/processed/*.csv
+
+# Test files
+test_*.py
+demo_completa.py
+example_usage.py
+check_collection.py
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Archivos temporales
+nul
+*.output
+
+# Docker
+Dockerfile
+.dockerignore

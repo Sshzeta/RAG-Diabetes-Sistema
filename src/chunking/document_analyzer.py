@@ -12,9 +12,15 @@ import re
 class DocumentAnalyzer:
     """Analiza documentos para determinar la mejor estrategia de chunking"""
 
-    def __init__(self, document_path: Path):
+    def __init__(self, document_path: Path = None, content: str = None, file_name: str = None):
         self.document_path = document_path
-        self.content = self._load_document()
+        self.file_name = file_name or (document_path.name if document_path else "unknown")
+        if content is not None:
+            self.content = content
+        elif document_path is not None:
+            self.content = self._load_document()
+        else:
+            raise ValueError("Debe proporcionar document_path o content")
 
     def _load_document(self) -> str:
         """Carga el contenido del documento"""
@@ -34,7 +40,7 @@ class DocumentAnalyzer:
             - densidad de información
         """
         analysis = {
-            "file_name": self.document_path.name,
+            "file_name": self.file_name,
             "total_length": len(self.content),
             "total_words": len(self.content.split()),
             "total_lines": len(self.content.split('\n')),

@@ -1,0 +1,265 @@
+================================================================================
+GUIA PARA DESPLEGAR EN FLY.IO - SISTEMA RAG DIABETES
+================================================================================
+
+Estado actual:
+✓ Fly CLI instalado (v0.3.227)
+✓ Autenticado como: antonio.vilunir@gmail.com
+✓ Dockerfile creado
+✓ fly.toml configurado
+✓ .dockerignore creado
+
+================================================================================
+PASO 1: CREAR LA APLICACION EN FLY.IO
+================================================================================
+
+Ejecuta este comando en la terminal:
+
+flyctl launch --no-deploy
+
+Cuando te pregunte:
+- App Name: rag-diabetes-sistema (o el que prefieras)
+- Region: mia (Miami) - Ya configurado en fly.toml
+- PostgreSQL: NO (presiona N)
+- Redis: NO (presiona N)
+
+Este comando:
+✓ Crea la app en Fly.io
+✓ No hace deploy todavía (lo haremos después de configurar secrets)
+
+================================================================================
+PASO 2: CONFIGURAR SECRETS (API KEYS)
+================================================================================
+
+IMPORTANTE: NO subas tus API keys al código. Usa secrets de Fly.io.
+
+Ejecuta estos comandos UNO POR UNO (reemplaza con tus valores reales):
+
+# OpenAI API Key
+flyctl secrets set OPENAI_API_KEY="sk-proj-tu-api-key-aqui"
+
+# Qdrant URL
+flyctl secrets set QDRANT_URL="https://tu-cluster.qdrant.io:6333"
+
+# Qdrant API Key
+flyctl secrets set QDRANT_API_KEY="tu-api-key-de-qdrant"
+
+NOTA: Usa los valores de tu archivo .env local
+
+Para ver tus secrets actuales:
+flyctl secrets list
+
+================================================================================
+PASO 3: DESPLEGAR LA APLICACION
+================================================================================
+
+Ahora sí, despliega la aplicación:
+
+flyctl deploy
+
+Este comando:
+1. Construye la imagen Docker
+2. Sube la imagen a Fly.io
+3. Despliega la aplicación
+4. Inicia el servidor
+
+Tiempo estimado: 3-5 minutos
+
+================================================================================
+PASO 4: VERIFICAR EL DESPLIEGUE
+================================================================================
+
+Una vez completado, obtendrás una URL como:
+https://rag-diabetes-sistema.fly.dev
+
+Verifica que funciona:
+
+# Ver logs en tiempo real
+flyctl logs
+
+# Abrir la app en el navegador
+flyctl open
+
+# Ver estado de la app
+flyctl status
+
+# Verificar health check
+curl https://rag-diabetes-sistema.fly.dev/health
+
+================================================================================
+PASO 5: PROBAR LA APLICACION
+================================================================================
+
+Abre en tu navegador:
+https://rag-diabetes-sistema.fly.dev
+
+Deberías ver la interfaz web personalizada.
+
+Prueba una consulta:
+"¿Cuál es la diferencia entre diabetes tipo 1 y tipo 2?"
+
+================================================================================
+COMANDOS UTILES
+================================================================================
+
+# Ver logs en tiempo real
+flyctl logs
+
+# Ver estado de la app
+flyctl status
+
+# Escalar recursos (si es necesario)
+flyctl scale memory 1024  # Aumentar a 1GB RAM
+
+# Ver secretos configurados
+flyctl secrets list
+
+# Actualizar un secreto
+flyctl secrets set NOMBRE_SECRET="nuevo_valor"
+
+# Destruir la app (si quieres empezar de nuevo)
+flyctl apps destroy rag-diabetes-sistema
+
+# Hacer deploy después de cambios
+flyctl deploy
+
+# Abrir dashboard de Fly.io
+flyctl dashboard
+
+================================================================================
+COSTOS ESTIMADOS
+================================================================================
+
+Fly.io tiene un tier gratuito generoso:
+
+Incluido GRATIS:
+✓ 3 máquinas compartidas (1 CPU, 256MB RAM)
+✓ 160GB bandwidth/mes
+✓ 3GB storage
+
+Tu configuración actual (fly.toml):
+- 1 CPU compartida
+- 512MB RAM
+- Auto-stop cuando no se usa (ahorra recursos)
+
+Costo estimado: $0/mes (dentro del tier gratuito)
+
+Si excedes el tier gratuito:
+- Aprox $3-5/mes para uso moderado
+
+Ver: https://fly.io/docs/about/pricing/
+
+================================================================================
+SOLUCIÓN DE PROBLEMAS
+================================================================================
+
+1. Error "Build failed":
+   - Verifica que Dockerfile esté correcto
+   - Revisa logs: flyctl logs
+
+2. Error "Health check failed":
+   - Verifica que OPENAI_API_KEY y QDRANT_API_KEY estén configurados
+   - Verifica que Qdrant Cloud esté activo
+   - Aumenta memoria: flyctl scale memory 1024
+
+3. App muy lenta:
+   - Aumenta recursos: flyctl scale memory 1024
+   - Cambia a región más cercana en fly.toml
+
+4. Error "Secrets not found":
+   - Configura secrets: flyctl secrets set NOMBRE="valor"
+   - Verifica: flyctl secrets list
+
+5. "Out of memory":
+   - Aumenta memoria: flyctl scale memory 1024
+   - Optimiza el código
+
+================================================================================
+ACTUALIZAR LA APLICACION
+================================================================================
+
+Después de hacer cambios en el código local:
+
+1. Commit cambios en git:
+   git add .
+   git commit -m "Descripción de cambios"
+
+2. Desplegar nuevamente:
+   flyctl deploy
+
+Fly.io automáticamente:
+✓ Construye nueva imagen
+✓ Actualiza la app
+✓ Mantiene los secrets configurados
+
+================================================================================
+MONITOREO Y LOGS
+================================================================================
+
+# Logs en tiempo real
+flyctl logs
+
+# Logs históricos
+flyctl logs --past
+
+# Logs de builds
+flyctl logs --build
+
+# Dashboard web
+flyctl dashboard
+(Te abrirá https://fly.io/dashboard)
+
+================================================================================
+DOMINIO PERSONALIZADO (OPCIONAL)
+================================================================================
+
+Si quieres usar tu propio dominio:
+
+1. Agrega un certificado:
+   flyctl certs add tudominio.com
+
+2. Configura DNS:
+   - CNAME: tudominio.com -> rag-diabetes-sistema.fly.dev
+   - A: tudominio.com -> [IP de Fly]
+
+3. Verifica:
+   flyctl certs show tudominio.com
+
+================================================================================
+VARIABLES DE ENTORNO vs SECRETS
+================================================================================
+
+En fly.toml (variables públicas):
+- QDRANT_COLLECTION_NAME
+- EMBEDDING_MODEL
+- LLM_MODEL
+
+Como secrets (valores privados):
+- OPENAI_API_KEY
+- QDRANT_URL
+- QDRANT_API_KEY
+
+NUNCA pongas API keys en fly.toml!
+
+================================================================================
+RESUMEN DE COMANDOS COMPLETOS
+================================================================================
+
+# 1. Crear app
+flyctl launch --no-deploy
+
+# 2. Configurar secrets (reemplaza con tus valores)
+flyctl secrets set OPENAI_API_KEY="sk-..."
+flyctl secrets set QDRANT_URL="https://..."
+flyctl secrets set QDRANT_API_KEY="..."
+
+# 3. Desplegar
+flyctl deploy
+
+# 4. Abrir en navegador
+flyctl open
+
+# 5. Ver logs
+flyctl logs
+
+================================================================================
