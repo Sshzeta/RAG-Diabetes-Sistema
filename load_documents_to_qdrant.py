@@ -5,6 +5,11 @@ Script de Carga de Documentos a Qdrant Cloud
 Este script implementa el pipeline completo para cargar documentos médicos sobre
 diabetes a Qdrant Cloud usando estrategias de chunking inteligente.
 
+Formatos soportados:
+- TXT (texto plano)
+- PDF (documentos PDF multipágina)
+- DOCX (documentos Microsoft Word)
+
 Flujo:
 1. Analizar cada documento para determinar estructura y contenido
 2. Aplicar estrategia de chunking óptima (SemanticChunker)
@@ -31,7 +36,7 @@ if os.name == 'nt':
 sys.path.insert(0, str(Path(__file__).parent))
 
 from langchain.schema import Document
-from langchain_community.document_loaders import TextLoader, PyPDFLoader
+from langchain_community.document_loaders import TextLoader, PyPDFLoader, Docx2txtLoader
 from langchain_openai import OpenAIEmbeddings
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
@@ -52,7 +57,7 @@ class DocumentLoader:
 
     def load_all_documents(self) -> List[Document]:
         """
-        Carga todos los documentos (TXT y PDF) del directorio de datos
+        Carga todos los documentos (TXT, PDF y DOCX) del directorio de datos
 
         Returns:
             Lista de documentos LangChain con metadata
@@ -61,14 +66,15 @@ class DocumentLoader:
         print("PASO 1: CARGANDO DOCUMENTOS")
         print("="*80)
 
-        # Buscar archivos .txt y .pdf
+        # Buscar archivos .txt, .pdf y .docx
         txt_files = list(self.data_dir.glob("*.txt"))
         pdf_files = list(self.data_dir.glob("*.pdf"))
+        docx_files = list(self.data_dir.glob("*.docx"))
 
-        all_files = txt_files + pdf_files
+        all_files = txt_files + pdf_files + docx_files
 
         if not all_files:
-            print(f"⚠️  No se encontraron archivos .txt o .pdf en {self.data_dir}")
+            print(f"⚠️  No se encontraron archivos .txt, .pdf o .docx en {self.data_dir}")
             return []
 
         # Procesar archivos TXT
@@ -112,9 +118,30 @@ class DocumentLoader:
             total_chars = sum(len(doc.page_content) for doc in docs)
             print(f"   ✓ Cargado: {len(docs)} páginas, {total_chars:,} caracteres totales")
 
+        # Procesar archivos DOCX
+        for docx_file in docx_files:
+            print(f"\n📄 Cargando DOCX: {docx_file.name}")
+
+            # Cargar documento DOCX
+            loader = Docx2txtLoader(str(docx_file))
+            docs = loader.load()
+
+            # Añadir metadata
+            for doc in docs:
+                doc.metadata.update({
+                    "source": docx_file.name,
+                    "file_path": str(docx_file),
+                    "file_type": "medical_guide",
+                    "topic": "diabetes"
+                })
+
+            self.documents.extend(docs)
+            print(f"   ✓ Cargado: {len(docs[0].page_content):,} caracteres")
+
         print(f"\n✅ Total documentos cargados: {len(self.documents)}")
         print(f"   - TXT: {len(txt_files)}")
         print(f"   - PDF: {len(pdf_files)}")
+        print(f"   - DOCX: {len(docx_files)}")
         return self.documents
 
     def analyze_documents(self):
@@ -141,6 +168,10 @@ class DocumentLoader:
             if source_file.suffix.lower() == '.pdf':
                 pdf_content = "\n\n".join(doc.page_content for doc in docs)
                 analyzer = DocumentAnalyzer(content=pdf_content, file_name=source_file.name)
+            # Para DOCX, usar el contenido cargado
+            elif source_file.suffix.lower() == '.docx':
+                docx_content = docs[0].page_content
+                analyzer = DocumentAnalyzer(content=docx_content, file_name=source_file.name)
             else:
                 # Para TXT, cargar directamente del archivo
                 analyzer = DocumentAnalyzer(document_path=source_file)

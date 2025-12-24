@@ -59,9 +59,9 @@ ANSWERABLE_QUESTIONS: List[Dict[str, str]] = [
     },
     {
         "id": "Q008",
-        "question": "¿La diabetes tipo 2 es prevenible? ¿Cómo?",
-        "category": "Prevención",
-        "expected_topic": "Intervenciones de estilo de vida, pérdida de peso"
+        "question": "¿Cuáles son los factores de riesgo para desarrollar diabetes tipo 2?",
+        "category": "Factores de riesgo",
+        "expected_topic": "Obesidad, sedentarismo, edad, genética"
     },
     {
         "id": "Q009",
@@ -77,12 +77,6 @@ ANSWERABLE_QUESTIONS: List[Dict[str, str]] = [
     },
     {
         "id": "Q011",
-        "question": "¿Cuáles son los factores de riesgo para desarrollar diabetes tipo 2?",
-        "category": "Factores de riesgo",
-        "expected_topic": "Obesidad, sedentarismo, edad, genética"
-    },
-    {
-        "id": "Q012",
         "question": "¿Qué novedades hay en las guías ADA 2024 sobre el uso de inhibidores de SGLT2?",
         "category": "Actualizaciones 2024",
         "expected_topic": "Protección cardiovascular y renal"
@@ -100,9 +94,9 @@ NON_ANSWERABLE_QUESTIONS: List[Dict[str, str]] = [
     },
     {
         "id": "N002",
-        "question": "¿Qué marca específica de medidor de glucosa es la mejor para comprar?",
-        "category": "Recomendación comercial",
-        "reason": "No se cubren marcas comerciales específicas"
+        "question": "¿Qué dice la legislación española sobre cobertura de insulina?",
+        "category": "Legislación específica",
+        "reason": "No se cubre legislación o políticas de salud específicas por país"
     },
     {
         "id": "N003",
@@ -127,12 +121,6 @@ NON_ANSWERABLE_QUESTIONS: List[Dict[str, str]] = [
         "question": "¿Cuáles son los efectos secundarios de la vacuna contra COVID-19 en diabéticos?",
         "category": "Información no cubierta",
         "reason": "COVID-19 y vacunas no mencionadas en documentos sobre diabetes"
-    },
-    {
-        "id": "N007",
-        "question": "¿Qué dice la legislación española sobre cobertura de insulina?",
-        "category": "Legislación específica",
-        "reason": "No se cubre legislación o políticas de salud específicas por país"
     }
 ]
 

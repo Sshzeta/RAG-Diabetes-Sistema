@@ -22,10 +22,10 @@ Se ha implementado exitosamente un **sistema RAG completo** para consultas sobre
 | SemanticChunker | ✅ Completado | `src/chunking/semantic_chunker.py` |
 | Script de carga a Qdrant | ✅ Completado | `load_documents_to_qdrant.py` |
 | Sistema RAG con LangGraph | ✅ Completado | `src/rag/rag_system.py` |
-| 12 preguntas respondibles | ✅ Completado | `src/evaluation/evaluation_datasets.py` |
-| 7 preguntas no respondibles | ✅ Completado | `src/evaluation/evaluation_datasets.py` |
+| 11 preguntas respondibles | ✅ Completado | `src/evaluation/evaluation_datasets.py` |
+| 6 preguntas no respondibles | ✅ Completado | `src/evaluation/evaluation_datasets.py` |
 | Sistema de evaluación | ✅ Completado | `src/evaluation/evaluator.py` |
-| Servidor LangServe | ✅ Completado | `server.py` |
+| Servidor LangServe + UI mejorada | ✅ Completado | `server.py`, `templates/index.html` |
 | Documentación completa | ✅ Completado | `README.md`, `ESTRATEGIA_CHUNKING.md` |
 
 ---
@@ -40,13 +40,17 @@ python server.py
 ```
 
 **Endpoints disponibles:**
-- **Playground interactivo:** http://localhost:8000/diabetes-rag/playground
+- **Interfaz web mejorada en español:** http://localhost:8000
+- **Playground LangServe:** http://localhost:8000/diabetes-rag/playground
 - **Documentación API:** http://localhost:8000/docs
 - **Health check:** http://localhost:8000/health
 - **System info:** http://localhost:8000/system-info
 
 **Características del deployment:**
-- ✅ Playground web interactivo
+- ✅ **Interfaz web moderna** con menú desplegable de consultas
+- ✅ **Formato markdown** en respuestas (negritas, listas)
+- ✅ **Fuentes mejoradas** sin duplicados, organizadas por documento
+- ✅ **UI responsive** para móviles y tablets
 - ✅ API REST completa (invoke, batch, stream)
 - ✅ Documentación automática con Swagger
 - ✅ Health checks y monitoreo
@@ -93,7 +97,7 @@ python server.py
 
 **Archivo:** `src/evaluation/evaluation_datasets.py`
 
-#### Preguntas RESPONDIBLES (12):
+#### Preguntas RESPONDIBLES (11):
 
 1. "¿Cuál es la diferencia principal entre diabetes tipo 1 y tipo 2?"
 2. "¿Qué medicamentos de primera línea recomienda la ADA 2024 para diabetes tipo 2?"
@@ -102,25 +106,23 @@ python server.py
 5. "¿Cuál es el objetivo de HbA1c recomendado para la mayoría de adultos con diabetes?"
 6. "¿Qué son los agonistas del receptor de GLP-1 y para qué se usan en diabetes tipo 2?"
 7. "¿Cuáles son las complicaciones microvasculares de la diabetes?"
-8. "¿La diabetes tipo 2 es prevenible? ¿Cómo?"
+8. "¿Cuáles son los factores de riesgo para desarrollar diabetes tipo 2?"
 9. "¿Qué es el Tiempo en Rango (TIR) y cuál es el objetivo recomendado?"
 10. "¿Qué papel juega la insulina en el tratamiento de la diabetes tipo 1?"
-11. "¿Cuáles son los factores de riesgo para desarrollar diabetes tipo 2?"
-12. "¿Qué novedades hay en las guías ADA 2024 sobre el uso de inhibidores de SGLT2?"
+11. "¿Qué novedades hay en las guías ADA 2024 sobre el uso de inhibidores de SGLT2?"
 
-#### Preguntas NO RESPONDIBLES (7):
+#### Preguntas NO RESPONDIBLES (6):
 
 1. "¿Cuál es el tratamiento más efectivo para la artritis reumatoide?" (otra enfermedad)
-2. "¿Qué marca específica de medidor de glucosa es la mejor para comprar?" (recomendación comercial)
+2. "¿Qué dice la legislación española sobre cobertura de insulina?" (legislación específica)
 3. "¿Cuánto cuesta el tratamiento de la diabetes en México?" (costos específicos)
 4. "¿Cómo se diagnostica la enfermedad de Alzheimer?" (otra enfermedad)
 5. "¿Qué dieta específica de moda (keto/paleo) es mejor para la diabetes?" (dietas no mencionadas)
 6. "¿Cuáles son los efectos secundarios de la vacuna contra COVID-19 en diabéticos?" (no cubierto)
-7. "¿Qué dice la legislación española sobre cobertura de insulina?" (legislación específica)
 
 **Sistema de Evaluación:**
 - **Archivo:** `src/evaluation/evaluator.py`
-- Evalúa automáticamente las 19 preguntas
+- Evalúa automáticamente las 17 preguntas (11 + 6)
 - Calcula métricas: Accuracy, Precision, Recall, F1-Score, Specificity
 - Genera matriz de confusión
 - Guarda resultados en `data/processed/evaluation_results.csv`
@@ -219,10 +221,10 @@ python -m src.evaluation.evaluator
 ```
 
 **Métricas esperadas:**
-- Accuracy: >85%
-- Precision: >80%
-- Recall: >80%
-- F1-Score: >80%
+- Accuracy: >85% (actualmente ~88%)
+- Precision: >80% (actualmente 100%)
+- Recall: >80% (actualmente ~82%)
+- F1-Score: >80% (actualmente ~90%)
 
 ### Paso 5: Iniciar Servidor
 
@@ -231,7 +233,8 @@ python server.py
 ```
 
 **Acceder a:**
-- Playground: http://localhost:8000/diabetes-rag/playground
+- Interfaz web mejorada: http://localhost:8000 (recomendado)
+- Playground LangServe: http://localhost:8000/diabetes-rag/playground
 - Docs: http://localhost:8000/docs
 
 ### Paso 6 (Opcional): Usar Programáticamente

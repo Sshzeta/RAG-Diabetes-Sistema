@@ -107,9 +107,10 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 class RAGInput(BaseModel):
     """Ingresa tu pregunta"""
     question: str = Field(
+        default="",
         title="Pregunta",
-        description="Ingresa tu pregunta",
-        examples=["Cual es la diferencia entre diabetes tipo 1 y tipo 2?"]
+        description="Ingresa tu pregunta sobre diabetes",
+        examples=["¿Cuál es la diferencia entre diabetes tipo 1 y tipo 2?"]
     )
 
     class Config:

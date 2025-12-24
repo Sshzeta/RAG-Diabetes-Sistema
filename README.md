@@ -93,7 +93,21 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. Configuración
+### 3. Agregar Documentos (Opcional)
+
+El sistema ya incluye 3 documentos TXT sobre diabetes. Puedes agregar más documentos en `data/raw/`:
+
+- **TXT**: Archivos de texto plano
+- **PDF**: Documentos PDF (se procesarán todas las páginas)
+- **DOCX**: Documentos Microsoft Word
+
+Ejemplo:
+```bash
+# Copiar un archivo DOCX
+cp mi_documento.docx data/raw/
+```
+
+### 4. Configuración
 
 Crear archivo `.env` en la raíz del proyecto:
 
@@ -137,12 +151,18 @@ python load_documents_to_qdrant.py
 ```
 
 Este script:
-- Analiza los 3 documentos sobre diabetes
+- Carga documentos en formatos **TXT, PDF y DOCX** desde `data/raw/`
+- Analiza cada documento para determinar estructura y contenido
 - Determina estrategia de chunking óptima para cada uno
 - Aplica SemanticChunker
 - Genera embeddings
 - Carga todo a Qdrant Cloud
 - Muestra estadísticas de la colección
+
+**Formatos soportados:**
+- `.txt` - Archivos de texto plano
+- `.pdf` - Documentos PDF multipágina
+- `.docx` - Documentos Microsoft Word (nuevo)
 
 ### 5. Ejecutar Evaluación
 
@@ -151,8 +171,8 @@ python -m src.evaluation.evaluator
 ```
 
 Evalúa el sistema con:
-- 12 preguntas respondibles
-- 7 preguntas no respondibles
+- 11 preguntas respondibles
+- 6 preguntas no respondibles
 - Calcula métricas (Accuracy, Precision, Recall, F1-Score)
 - Genera reporte detallado
 
@@ -163,7 +183,11 @@ python server.py
 ```
 
 Luego abrir en el navegador:
-- **Playground:** http://localhost:8000/diabetes-rag/playground
+- **Interfaz web mejorada en español:** http://localhost:8000 (recomendado)
+  - Menú desplegable con ejemplos de consultas
+  - Formato mejorado con markdown
+  - UI responsive y moderna
+- **Playground LangServe:** http://localhost:8000/diabetes-rag/playground
 - **Documentación API:** http://localhost:8000/docs
 - **Info del sistema:** http://localhost:8000/system-info
 
@@ -175,17 +199,18 @@ RAG-Tarea/
 ├── .env.example                  # Plantilla de configuración
 ├── requirements.txt              # Dependencias Python
 ├── README.md                     # Este archivo
-├── load_documents_to_qdrant.py   # Script de carga
+├── load_documents_to_qdrant.py   # Script de carga (soporta TXT, PDF, DOCX)
 ├── server.py                     # Servidor LangServe
 │
 ├── config/
 │   └── settings.py               # Configuración centralizada
 │
 ├── data/
-│   ├── raw/                      # Documentos fuente
+│   ├── raw/                      # Documentos fuente (TXT, PDF o DOCX)
 │   │   ├── diabetes_tipo_1.txt
 │   │   ├── diabetes_tipo_2.txt
-│   │   └── comparacion_diabetes_tipos.txt
+│   │   ├── comparacion_diabetes_tipos.txt
+│   │   └── *.docx               # Archivos Word opcionales
 │   └── processed/                # Resultados generados
 │       ├── document_analysis.json
 │       └── evaluation_results.csv
@@ -260,17 +285,20 @@ Métricas calculadas:
 
 ## 📊 Datasets de Evaluación
 
-### Preguntas Respondibles (12)
+### Preguntas Respondibles (11)
 Ejemplos:
 - "¿Cuál es la diferencia principal entre diabetes tipo 1 y tipo 2?"
 - "¿Qué medicamentos recomienda la ADA 2024 para diabetes tipo 2?"
 - "¿Cuáles son las complicaciones microvasculares de la diabetes?"
+- "¿Qué son los agonistas del receptor de GLP-1?"
+- "¿Cuáles son los factores de riesgo para desarrollar diabetes tipo 2?"
 
-### Preguntas No Respondibles (7)
+### Preguntas No Respondibles (6)
 Ejemplos:
 - "¿Cuál es el tratamiento para la artritis reumatoide?" (otra enfermedad)
 - "¿Cuánto cuesta el tratamiento en México?" (no cubierto)
 - "¿Cómo se diagnostica el Alzheimer?" (fuera de alcance)
+- "¿Qué dice la legislación española sobre cobertura de insulina?" (no cubierto)
 
 El sistema debe **rechazar correctamente** estas preguntas.
 
@@ -311,8 +339,9 @@ Interfaz web interactiva para probar el sistema.
 
 ✅ **c) Set de preguntas:**
 - Archivo: `src/evaluation/evaluation_datasets.py`
-- 12 preguntas respondibles
-- 7 preguntas no respondibles
+- 11 preguntas respondibles
+- 6 preguntas no respondibles
+- Total: 17 preguntas de evaluación
 - Evaluador automático: `src/evaluation/evaluator.py`
 
 ## 🔧 Configuración Avanzada
@@ -377,6 +406,9 @@ LLM_TEMPERATURE=0.0
 - **LangServe:** 0.3.0 - API deployment
 - **FastAPI:** 0.115.6 - Web framework
 - **Pydantic:** 2.10.4 - Configuración
+- **Document Loaders:**
+  - PyPDF (5.1.0) - Procesamiento de PDFs
+  - python-docx (1.1.2) + docx2txt (0.9) - Procesamiento de Word
 
 ## 📝 Licencia
 

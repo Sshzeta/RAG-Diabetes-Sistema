@@ -19,7 +19,7 @@
         }
 
         .container {
-            max-width: 800px;
+            max-width: 900px;
             margin: 0 auto;
             background: white;
             border-radius: 12px;
@@ -55,7 +55,7 @@
             font-size: 15px;
             font-family: inherit;
             resize: vertical;
-            min-height: 80px;
+            min-height: 100px;
             transition: border-color 0.3s;
         }
 
@@ -113,8 +113,13 @@
 
         .response-text {
             color: #555;
-            line-height: 1.6;
+            line-height: 1.8;
             white-space: pre-wrap;
+        }
+
+        .response-text strong {
+            color: #333;
+            font-weight: 600;
         }
 
         .error {
@@ -147,42 +152,127 @@
             100% { transform: rotate(360deg); }
         }
 
-        .examples {
-            margin-top: 20px;
-            padding: 15px;
-            background: #f0f4ff;
+        .queries-menu {
+            margin-top: 25px;
+            background: #f8f9fa;
             border-radius: 8px;
+            padding: 20px;
         }
 
-        .examples h4 {
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .queries-container {
+            display: none;
+            margin-top: 15px;
+            gap: 15px;
+        }
+
+        .queries-container.active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        @media (max-width: 768px) {
+            .queries-container.active {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .menu-section {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            border: 2px solid #ddd;
+        }
+
+        .menu-section h4 {
             color: #333;
             margin-bottom: 10px;
             font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .example-btn {
-            display: inline-block;
+        .query-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .query-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .query-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .query-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        .query-btn {
+            text-align: left;
             background: white;
             border: 1px solid #ddd;
-            padding: 8px 15px;
-            margin: 5px;
+            padding: 8px 12px;
             border-radius: 6px;
-            font-size: 13px;
+            font-size: 12px;
             cursor: pointer;
             transition: all 0.2s;
+            color: #555;
+            line-height: 1.4;
         }
 
-        .example-btn:hover {
+        .query-btn:hover {
             background: #667eea;
             color: white;
             border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .query-btn.not-answerable {
+            background: #fff5f5;
+            border-color: #ffdddd;
+        }
+
+        .query-btn.not-answerable:hover {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🏥 Sistema RAG - Diabetes</h1>
-        <p class="subtitle">Consulta información sobre diabetes tipo 1 y tipo 2</p>
+        <p class="subtitle">Consulta información sobre diabetes tipo 1 y tipo 2 basada en guías clínicas</p>
 
         <label for="question">Ingresa tu pregunta:</label>
         <textarea
@@ -190,19 +280,86 @@
             placeholder="Ejemplo: ¿Cuál es la diferencia entre diabetes tipo 1 y tipo 2?"
         ></textarea>
 
-        <div class="examples">
-            <h4>Ejemplos de preguntas:</h4>
-            <span class="example-btn" onclick="setQuestion('¿Cuál es la diferencia entre diabetes tipo 1 y tipo 2?')">Diferencias DM1 vs DM2</span>
-            <span class="example-btn" onclick="setQuestion('¿Cuáles son los síntomas de la diabetes tipo 1?')">Síntomas</span>
-            <span class="example-btn" onclick="setQuestion('¿Qué medicamentos se usan para diabetes tipo 2?')">Tratamiento</span>
-            <span class="example-btn" onclick="setQuestion('¿Cuáles son las complicaciones de la diabetes?')">Complicaciones</span>
-        </div>
-
         <button onclick="askQuestion()">Consultar</button>
+
+        <!-- Menú de consultas -->
+        <div class="queries-menu">
+            <label class="checkbox-container">
+                <input type="checkbox" id="showQueriesCheckbox" onchange="toggleQueries()">
+                <span class="checkbox-label">📋 Mostrar ejemplos de consultas</span>
+            </label>
+
+            <div class="queries-container" id="queriesContainer">
+                <!-- Consultas respondibles -->
+                <div class="menu-section">
+                    <h4>✅ Preguntas respondibles (11)</h4>
+                    <div class="query-list">
+                        <button class="query-btn" onclick="setQuestion('¿Cuál es la diferencia entre diabetes tipo 1 y tipo 2?')">
+                            1. ¿Cuál es la diferencia entre diabetes tipo 1 y tipo 2?
+                        </button>
+                        <button class="query-btn" onclick="setQuestion('¿Qué dice la guía SEMERGEN sobre el tratamiento de la diabetes tipo 2?')">
+                            2. ¿Qué dice la guía SEMERGEN sobre el tratamiento de la diabetes tipo 2?
+                        </button>
+                        <button class="query-btn" onclick="setQuestion('¿Cuáles son los síntomas principales de la diabetes tipo 1?')">
+                            3. ¿Cuáles son los síntomas principales de la diabetes tipo 1?
+                        </button>
+                        <button class="query-btn" onclick="setQuestion('¿Qué medicamentos recomienda la ADA 2024 para diabetes tipo 2?')">
+                            4. ¿Qué medicamentos recomienda la ADA 2024 para diabetes tipo 2?
+                        </button>
+                        <button class="query-btn" onclick="setQuestion('¿Cuáles son las complicaciones más comunes de la diabetes?')">
+                            5. ¿Cuáles son las complicaciones más comunes de la diabetes?
+                        </button>
+                        <button class="query-btn" onclick="setQuestion('¿Qué es el Tiempo en Rango (TIR) en diabetes?')">
+                            6. ¿Qué es el Tiempo en Rango (TIR) en diabetes?
+                        </button>
+                        <button class="query-btn" onclick="setQuestion('¿Cómo se diagnostica la diabetes tipo 2?')">
+                            7. ¿Cómo se diagnostica la diabetes tipo 2?
+                        </button>
+                        <button class="query-btn" onclick="setQuestion('¿Cuáles son los factores de riesgo para desarrollar diabetes tipo 2?')">
+                            8. ¿Cuáles son los factores de riesgo para desarrollar diabetes tipo 2?
+                        </button>
+                        <button class="query-btn" onclick="setQuestion('¿Qué es la metformina y para qué se usa?')">
+                            9. ¿Qué es la metformina y para qué se usa?
+                        </button>
+                        <button class="query-btn" onclick="setQuestion('¿Cuál es el papel de la insulina en diabetes tipo 1?')">
+                            10. ¿Cuál es el papel de la insulina en diabetes tipo 1?
+                        </button>
+                        <button class="query-btn" onclick="setQuestion('¿Qué cambios en el estilo de vida se recomiendan para diabetes?')">
+                            11. ¿Qué cambios en el estilo de vida se recomiendan para diabetes?
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Consultas NO respondibles -->
+                <div class="menu-section">
+                    <h4>❌ Preguntas NO respondibles (6)</h4>
+                    <div class="query-list">
+                        <button class="query-btn not-answerable" onclick="setQuestion('¿Cuál es el mejor restaurante para diabéticos en Madrid?')">
+                            1. ¿Cuál es el mejor restaurante para diabéticos en Madrid?
+                        </button>
+                        <button class="query-btn not-answerable" onclick="setQuestion('¿Qué dice la legislación española sobre cobertura de insulina?')">
+                            2. ¿Qué dice la legislación española sobre cobertura de insulina?
+                        </button>
+                        <button class="query-btn not-answerable" onclick="setQuestion('¿Qué es el cáncer de páncreas?')">
+                            3. ¿Qué es el cáncer de páncreas?
+                        </button>
+                        <button class="query-btn not-answerable" onclick="setQuestion('Dame una receta de pastel sin azúcar')">
+                            4. Dame una receta de pastel sin azúcar
+                        </button>
+                        <button class="query-btn not-answerable" onclick="setQuestion('¿Cuánto cuesta un glucómetro en farmacia?')">
+                            5. ¿Cuánto cuesta un glucómetro en farmacia?
+                        </button>
+                        <button class="query-btn not-answerable" onclick="setQuestion('¿Puedo hacer ejercicio con COVID-19?')">
+                            6. ¿Puedo hacer ejercicio con COVID-19?
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <div class="loading" id="loading">
             <div class="spinner"></div>
-            <p style="margin-top: 10px; color: #666;">Consultando...</p>
+            <p style="margin-top: 10px; color: #666;">Consultando base de conocimientos...</p>
         </div>
 
         <div class="response" id="response">
@@ -212,8 +369,30 @@
     </div>
 
     <script>
+        function toggleQueries() {
+            const checkbox = document.getElementById('showQueriesCheckbox');
+            const container = document.getElementById('queriesContainer');
+
+            if (checkbox.checked) {
+                container.classList.add('active');
+            } else {
+                container.classList.remove('active');
+            }
+        }
+
         function setQuestion(text) {
-            document.getElementById('question').value = text;
+            // Quitar el número de la pregunta antes de ponerla en el textarea
+            const cleanText = text.replace(/^\d+\.\s*/, '');
+            document.getElementById('question').value = cleanText;
+
+            // Ocultar las listas y desmarcar el checkbox
+            const container = document.getElementById('queriesContainer');
+            const checkbox = document.getElementById('showQueriesCheckbox');
+            container.classList.remove('active');
+            checkbox.checked = false;
+
+            // Scroll suave hacia el textarea
+            document.getElementById('question').scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
         async function askQuestion() {
@@ -251,7 +430,13 @@
                 responseDiv.className = 'response show';
 
                 if (response.ok) {
-                    responseText.textContent = data.output.answer;
+                    // Formatear el texto para mostrar markdown básico
+                    let formattedAnswer = data.output.answer;
+
+                    // Convertir **texto** a <strong>texto</strong>
+                    formattedAnswer = formattedAnswer.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+                    responseText.innerHTML = formattedAnswer;
                 } else {
                     responseDiv.className = 'response show error';
                     responseText.textContent = '❌ Error: ' + (data.detail || 'No se pudo procesar la consulta');

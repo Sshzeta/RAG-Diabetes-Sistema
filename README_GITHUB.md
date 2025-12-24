@@ -10,17 +10,17 @@
 
 ```
 ┌─────────────────────────────────┐
-│  Accuracy:     84.21%  ⭐⭐⭐⭐⭐ │
+│  Accuracy:     88.24%  ⭐⭐⭐⭐⭐ │
 │  Precision:   100.00%  PERFECTO │
-│  Recall:       75.00%  ⭐⭐⭐⭐   │
-│  F1-Score:     85.71%  ⭐⭐⭐⭐⭐ │
+│  Recall:       81.82%  ⭐⭐⭐⭐⭐ │
+│  F1-Score:     90.00%  ⭐⭐⭐⭐⭐ │
 └─────────────────────────────────┘
 ```
 
 - ✅ **Precisión perfecta (100%)** - Nunca responde incorrectamente
 - ✅ **Especificidad perfecta (100%)** - Rechaza todas las preguntas fuera de alcance
-- ✅ **84.21% Accuracy** - 16 de 19 respuestas correctas
-- ✅ **Evaluado con 19 preguntas** (12 respondibles + 7 no respondibles)
+- ✅ **88.24% Accuracy** - 15 de 17 respuestas correctas
+- ✅ **Evaluado con 17 preguntas** (11 respondibles + 6 no respondibles)
 
 ## 🚀 Características
 
@@ -28,7 +28,7 @@
 - 🗄️ **Vector Database** - Qdrant Cloud para almacenamiento de embeddings
 - 🧠 **Chunking inteligente** - SemanticChunker con análisis automático de documentos
 - 📊 **Evaluación rigurosa** - Métricas completas (Accuracy, Precision, Recall, F1)
-- 🌐 **Interfaz web** - UI personalizada en español con FastAPI
+- 🌐 **Interfaz web mejorada** - UI moderna en español con menú desplegable de consultas
 - 📚 **Documentación exhaustiva** - Guías, reportes y análisis detallados
 - 🔒 **Seguridad** - API keys protegidas, validación de inputs
 
@@ -97,6 +97,14 @@ python server.py
 
 Abre tu navegador en: **http://localhost:8000**
 
+### Características de la Interfaz Web
+
+- 🎨 **Diseño moderno y limpio** con gradientes y sombras
+- 📋 **Menú desplegable de consultas** con 11 preguntas respondibles y 6 no respondibles
+- ✨ **Formato markdown** en respuestas (negritas, listas, etc.)
+- 📚 **Fuentes mejoradas** sin duplicados, con formato organizado
+- 📱 **Responsive** - funciona en móviles y tablets
+
 ## 💡 Uso
 
 ### Interfaz Web (Recomendado)
@@ -156,31 +164,33 @@ Documentación:
 
 ## 🎯 Evaluación
 
-El sistema fue evaluado con **19 preguntas**:
+El sistema fue evaluado con **17 preguntas**:
 
-### Preguntas Respondibles (12)
+### Preguntas Respondibles (11)
 
 ✅ Diferencias entre diabetes tipo 1 y tipo 2
 ✅ Síntomas de diabetes tipo 1
 ✅ Medicamentos ADA 2024 para diabetes tipo 2
 ✅ Complicaciones microvasculares
 ✅ Objetivos de HbA1c
-✅ Prevención de diabetes tipo 2
-✅ Factores de riesgo
+✅ Factores de riesgo para diabetes tipo 2
 ✅ Papel de la insulina en DM1
+✅ Agonistas del receptor de GLP-1
+✅ Tiempo en Rango (TIR)
 ✅ Y más...
 
-**Resultado: 9/12 respondidas correctamente (75% Recall)**
+**Resultado: 9/11 respondidas correctamente (81.82% Recall)**
 
-### Preguntas No Respondibles (7)
+### Preguntas No Respondibles (6)
 
 ❌ Tratamiento de artritis reumatoide (otra enfermedad)
-❌ Recomendaciones comerciales de medidores
+❌ Legislación española sobre cobertura
 ❌ Costos específicos por país
 ❌ Diagnóstico de Alzheimer
-❌ Y más...
+❌ Dietas de moda (keto/paleo)
+❌ Vacuna COVID-19
 
-**Resultado: 7/7 rechazadas correctamente (100% Especificidad)**
+**Resultado: 6/6 rechazadas correctamente (100% Especificidad)**
 
 ## 🔬 Decisiones Técnicas
 

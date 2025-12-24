@@ -227,12 +227,22 @@ Contexto: {context}"""),
             "question": state["question"]
         })
 
-        # Añadir fuentes si la respuesta es válida
+        # Añadir fuentes con detalles si la respuesta es válida
         if "No tengo información suficiente" not in answer:
-            sources_text = "\n\nFuentes consultadas:\n" + "\n".join(
-                [f"- {src['source']} (chunk {src['chunk_index']})"
-                 for src in state["sources"][:3]]
-            )
+            # Agrupar por fuente para eliminar duplicados
+            sources_by_doc = {}
+            for src in state["sources"][:5]:
+                source_name = src['source']
+                chunk_idx = src['chunk_index']
+                if source_name not in sources_by_doc:
+                    sources_by_doc[source_name] = []
+                sources_by_doc[source_name].append(chunk_idx)
+
+            # Construir texto de fuentes sin duplicados
+            sources_text = "\n\n---\n\n**📚 Fuentes consultadas:**\n"
+            for i, (source_name, chunks) in enumerate(sources_by_doc.items(), 1):
+                chunks_str = ", ".join([f"#{c}" for c in sorted(set(chunks))])
+                sources_text += f"\n{i}. **{source_name}** (Chunks: {chunks_str})"
             answer += sources_text
 
         return {"final_answer": answer}
